@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengembangan LMS Berbasis ICT - Oleh Dinar Riaddin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Cocomelon Palette */
+            --bg: #fffdf5; /* Kuning putih pucat */
+            --bg-secondary: #fff9e6;
+            --fg: #4a4036; /* Cokelat tua untuk teks */
+            --muted: #8c7e6b;
+            --accent: #ffcc00; /* Kuning Cocomelon */
+            --accent-secondary: #00b894; /* Hijau Melon */
+            --card: #ffffff;
+            --border: #ffe066;
+            --blue: #74b9ff; /* Biru Langit */
+            --pink: #fd79a8; /* Pink */
+            --orange: #e17055; /* Oranye */
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Baloo 2', cursive;
+            color: #e17055; /* Oranye untuk judul */
+        }
+
+        /* Background Pattern - Playful Dots */
+        .bg-pattern {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(#ffeaa7 15%, transparent 16%),
+                radial-gradient(#81ecec 15%, transparent 16%);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            opacity: 0.4;
+        }
+
+        .gradient-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 253, 245, 1) 100%);
+        }
+
+        /* Navigation */
+        .nav-tab {
+            position: relative;
+            padding: 0.75rem 1.5rem;
+            font-weight: 700;
+            color: var(--fg);
+            transition: all 0.3s ease;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.5);
+            border: 2px solid transparent;
+        }
+
+        .nav-tab:hover {
+            background: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 0 var(--accent);
+        }
+
+        .nav-tab.active {
+            color: #fff;
+            background: var(--orange); /* Oranye cerah aktif */
+            border-color: #d35400;
+            box-shadow: 0 4px 0 #d35400;
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes bounceIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            50% { transform: scale(1.02); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* Cards - Playful Style */
+        .lms-card {
+            background: var(--card);
+            border: 3px solid var(--fg);
+            border-radius: 20px;
+            padding: 1.5rem;
+            transition: all 0.2s ease;
+            box-shadow: 6px 6px 0 var(--fg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .lms-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-secondary), var(--blue), var(--pink));
+        }
+
+        .lms-card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 8px 8px 0 var(--fg);
+        }
+
+        /* Timeline */
+        .timeline-item {
+            position: relative;
+            padding-left: 2rem;
+            padding-bottom: 2rem;
+            border-left: 4px dashed var(--accent-secondary);
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.5s ease;
+        }
+
+        .timeline-item.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -11px;
+            top: 0;
+            width: 18px;
+            height: 18px;
+            background: var(--accent);
+            border: 3px solid var(--fg);
+            border-radius: 50%;
+        }
+
+        .timeline-item:last-child {
+            border-left: 4px dashed transparent;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            height: 12px;
+            background: #eee;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid var(--fg);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-secondary), var(--blue));
+            border-radius: 20px;
+            transition: width 0.5s ease;
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        /* Quiz */
+        .quiz-option {
+            background: #fff;
+            border: 3px solid var(--fg);
+            border-radius: 16px;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 4px 4px 0 var(--fg);
+        }
+
+        .quiz-option:hover {
+            background: #fffbe6;
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 var(--fg);
+        }
+
+        .quiz-option.correct {
+            background: #e6fff0;
+            border-color: var(--accent-secondary);
+        }
+
+        .quiz-option.wrong {
+            background: #ffe6e6;
+            border-color: #ff6b6b;
+        }
+
+        .quiz-option.selected {
+            background: #e6f7ff;
+            border-color: var(--blue);
+        }
+
+        /* Feature Tags */
+        .feature-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1.25rem;
+            background: #fff;
+            border: 2px solid var(--fg);
+            border-radius: 999px;
+            font-size: 0.875rem;
+            font-weight: 700;
+            box-shadow: 3px 3px 0 var(--fg);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .feature-tag:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 5px 5px 0 var(--fg);
+        }
+
+        .feature-tag.selected {
+            background: var(--accent);
+            transform: translate(-2px, -2px);
+            box-shadow: 5px 5px 0 var(--fg);
+        }
+
+        /* Accordion */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .accordion-content.open {
+            max-height: 1000px;
+        }
+
+        /* Floating Action Button Style for Primary Buttons */
+        .btn-primary {
+            background: var(--orange);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 700;
+            border: 3px solid var(--fg);
+            box-shadow: 4px 4px 0 var(--fg);
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 var(--fg);
+        }
+
+        .btn-primary:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0px 0px 0 var(--fg);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+            border-left: 2px solid var(--fg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border: 2px solid var(--fg);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--orange);
+        }
+        
+        /* Custom Icons Colors for Theme */
+        .icon-yellow { background: rgba(255, 204, 0, 0.2); color: #d4ac0d; }
+        .icon-blue { background: rgba(116, 185, 255, 0.2); color: #0984e3; }
+        .icon-green { background: rgba(0, 184, 148, 0.2); color: #00a878; }
+        .icon-pink { background: rgba(253, 121, 168, 0.2); color: #e84393; }
+        .icon-orange { background: rgba(225, 112, 85, 0.2); color: #d35400; }
+        .icon-purple { background: rgba(162, 155, 254, 0.2); color: #6c5ce7; }
+
+        /* Decorative Shapes */
+        .shape-circle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+            z-index: -1;
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    <div class="gradient-overlay"></div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-opacity-90 border-b-4 border-[var(--fg)]" style="background: rgba(255, 253, 245, 0.95);">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl" style="background: var(--accent); border: 3px solid var(--fg); box-shadow: 3px 3px 0 var(--fg);">
+                        <span>L</span>
+                    </div>
+                    <div>
+                        <h1 class="text-xl md:text-2xl font-extrabold leading-tight">
+                            Pengembangan LMS
+                        </h1>
+                        <p class="text-sm font-bold" style="color: var(--accent-secondary);">
+                            Berbasis ICT
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4 p-3 rounded-2xl border-2 border-[var(--fg)] bg-white shadow-[3px_3px_0_var(--fg)]">
+                    <div class="text-right">
+                        <p class="text-xs font-bold uppercase" style="color: var(--muted);">Progres</p>
+                        <p class="font-extrabold text-lg" style="color: var(--orange);" id="progressText">0%</p>
+                    </div>
+                    <div class="w-32 progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="sticky top-[88px] z-40 py-4 px-4 overflow-x-auto">
+        <div class="max-w-7xl mx-auto flex gap-3 pb-2" id="navTabs">
+            <button class="nav-tab active whitespace-nowrap" data-section="kontrak" onclick="switchSection('kontrak')">Kontrak</button>
+            <button class="nav-tab whitespace-nowrap" data-section="definisi" onclick="switchSection('definisi')">Definisi LMS</button>
+            <button class="nav-tab whitespace-nowrap" data-section="sejarah" onclick="switchSection('sejarah')">Sejarah</button>
+            <button class="nav-tab whitespace-nowrap" data-section="jenis" onclick="switchSection('jenis')">Jenis LMS</button>
+            <button class="nav-tab whitespace-nowrap" data-section="perbandingan" onclick="switchSection('perbandingan')">Perbandingan</button>
+            <button class="nav-tab whitespace-nowrap" data-section="kuis" onclick="switchSection('kuis')">Kuis</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        
+        <!-- Section: Kontrak Kuliah -->
+        <section id="kontrak" class="content-section active">
+            <div class="grid lg:grid-cols-2 gap-8 items-start">
+                <div>
+                    <div class="inline-block px-4 py-2 rounded-full text-sm font-bold mb-4 border-2 border-[var(--fg)] bg-[var(--accent)] text-[var(--fg)] shadow-[3px_3px_0_var(--fg)]">
+                        Pertemuan 1
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-extrabold mb-6" style="color: var(--fg);">Kontrak Kuliah</h2>
+                    
+                    <div class="space-y-4">
+                        <div class="lms-card cursor-pointer" onclick="toggleAccordion(this)">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-xl flex items-center justify-center icon-yellow border-2 border-[var(--fg)]">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                                    </div>
+                                    <h3 class="font-bold text-lg">Capaian Pembelajaran</h3>
+                                </div>
+                                <svg class="w-6 h-6 transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="pt-4 mt-4 border-t-2 border-dashed" style="border-color: var(--border);">
+                                    <p class="font-bold mb-2 text-[var(--accent-secondary)]">Sub-CPMK 1:</p>
+                                    <p class="text-[var(--fg)]">Mahasiswa mampu menjelaskan konsep dasar LMS, karakteristik, dan jenis-jenis LMS yang tersedia.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lms-card cursor-pointer" onclick="toggleAccordion(this)">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-xl flex items-center justify-center icon-blue border-2 border-[var(--fg)]">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    </div>
+                                    <h3 class="font-bold text-lg">Waktu & Metode</h3>
+                                </div>
+                                <svg class="w-6 h-6 transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="pt-4 mt-4 border-t-2 border-dashed grid grid-cols-2 gap-4" style="border-color: var(--border);">
+                                    <div>
+                                        <p class="text-sm font-bold text-[var(--muted)]">Durasi</p>
+                                        <p class="font-extrabold text-[var(--fg)]">2 x 50 Menit</p>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-bold text-[var(--muted)]">Metode</p>
+                                        <p class="font-extrabold text-[var(--fg)]">Ceramah Interaktif</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lms-card cursor-pointer" onclick="toggleAccordion(this)">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-xl flex items-center justify-center icon-pink border-2 border-[var(--fg)]">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    </div>
+                                    <h3 class="font-bold text-lg">Kriteria Penilaian</h3>
+                                </div>
+                                <svg class="w-6 h-6 transition-transform accordion-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                            </div>
+                            <div class="accordion-content">
+                                <div class="pt-4 mt-4 border-t-2 border-dashed space-y-2" style="border-color: var(--border);">
+                                    <p class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[var(--orange)]"></span> Pemahaman konsep & partisipasi diskusi</p>
+                                    <p class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[var(--orange)]"></span> Kuis lisan di akhir kelas (5 pertanyaan)</p>
+                                    <p class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[var(--orange)]"></span> Lembar observasi diskusi kelompok</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:sticky lg:top-48">
+                    <div class="relative">
+                        <!-- Decorative Shape -->
+                        <div class="absolute -top-8 -left-8 w-24 h-24 rounded-full border-4 border-[var(--accent)] opacity-50"></div>
+                        <div class="absolute -bottom-8 -right-8 w-32 h-32 rounded-full border-4 border-[var(--blue)] opacity-50"></div>
+                        
+                        <div class="relative lms-card bg-[var(--accent-secondary)] text-white">
+                            <h3 class="text-2xl font-extrabold mb-6 text-white">Indikator Keberhasilan</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-start gap-4 bg-white/20 p-3 rounded-xl">
+                                    <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-[var(--accent-secondary)] bg-white text-xl">1</div>
+                                    <div>
+                                        <p class="font-bold">Memahami Konsep Dasar</p>
+                                        <p class="text-sm opacity-90">Menjelaskan definisi dan karakteristik LMS</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4 bg-white/20 p-3 rounded-xl">
+                                    <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-[var(--accent-secondary)] bg-white text-xl">2</div>
+                                    <div>
+                                        <p class="font-bold">Membedakan Jenis LMS</p>
+                                        <p class="text-sm opacity-90">Membandingkan minimal 3 platform LMS</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4 bg-white/20 p-3 rounded-xl">
+                                    <div class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 font-bold text-[var(--accent-secondary)] bg-white text-xl">3</div>
+                                    <div>
+                                        <p class="font-bold">Analisis Kelayakan</p>
+                                        <p class="text-sm opacity-90">Kelebihan dan kekurangan masing-masing LMS</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Definisi LMS -->
+        <section id="definisi" class="content-section">
+            <div class="max-w-4xl mx-auto">
+                <span class="inline-block px-4 py-2 rounded-full text-sm font-bold mb-4 border-2 border-[var(--fg)] bg-[var(--blue)] text-white shadow-[3px_3px_0_var(--fg)]">
+                    Materi Pokok
+                </span>
+                <h2 class="text-4xl md:text-5xl font-extrabold mb-8">Definisi & Karakteristik LMS</h2>
+                
+                <div class="relative mb-12">
+                    <div class="lms-card text-center py-12 bg-[var(--accent)] border-4 border-[var(--fg)] shadow-[8px_8px_0_var(--fg)]">
+                        <svg class="w-20 h-20 mx-auto mb-6 p-2 bg-white rounded-2xl border-2 border-[var(--fg)]" style="color: var(--orange);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+                        </svg>
+                        <h3 class="text-3xl font-extrabold mb-4 text-[var(--fg)]">Learning Management System</h3>
+                        <p class="text-lg max-w-2xl mx-auto text-[var(--fg)] font-medium">
+                            Platform perangkat lunak berbasis web yang dirancang untuk membuat, mengelola, dan menyampaikan konten pembelajaran secara digital, serta melacak kemajuan dan kinerja peserta didik.
+                        </p>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl font-extrabold mb-6 text-center">Karakteristik LMS yang Baik</h3>
+                
+                <div class="grid md:grid-cols-2 gap-6 mb-12">
+                    <div class="lms-card group">
+                        <div class="flex items-start gap-4">
+                            <div class="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0 icon-green border-2 border-[var(--fg)]">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg mb-2">Aksesibilitas</h4>
+                                <p class="text-[var(--muted)]">Dapat diakses kapan saja dan di mana saja melalui berbagai perangkat.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lms-card group">
+                        <div class="flex items-start gap-4">
+                            <div class="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0 icon-blue border-2 border-[var(--fg)]">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg mb-2">Interaktivitas</h4>
+                                <p class="text-[var(--muted)]">Mendukung komunikasi dua arah melalui forum diskusi dan chat.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lms-card group">
+                        <div class="flex items-start gap-4">
+                            <div class="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0 icon-orange border-2 border-[var(--fg)]">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg mb-2">Tracking & Reporting</h4>
+                                <p class="text-[var(--muted)]">Melacak kemajuan belajar dan menghasilkan laporan komprehensif.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lms-card group">
+                        <div class="flex items-start gap-4">
+                            <div class="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0 icon-purple border-2 border-[var(--fg)]">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg mb-2">Manajemen Konten</h4>
+                                <p class="text-[var(--muted)]">Mengelola materi pembelajaran dalam berbagai format multimedia.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Sejarah LMS -->
+        <section id="sejarah" class="content-section">
+            <div class="max-w-4xl mx-auto">
+                <span class="inline-block px-4 py-2 rounded-full text-sm font-bold mb-4 border-2 border-[var(--fg)] bg-[var(--pink)] text-white shadow-[3px_3px_0_var(--fg)]">
+                    Timeline
+                </span>
+                <h2 class="text-4xl md:text-5xl font-extrabold mb-4">Sejarah & Evolusi LMS</h2>
+                <p class="mb-12 text-lg" style="color: var(--muted);">Perjalanan transformasi pembelajaran digital dari sistem sederhana hingga platform modern.</p>
+                
+                <div class="relative pl-4" id="timeline">
+                    <div class="timeline-item" data-year="1960">
+                        <div class="mb-2">
+                            <span class="px-3 py-1 rounded-full text-sm font-bold text-white" style="background: var(--accent);">1960-an</span>
+                        </div>
+                        <h3 class="text-2xl font-extrabold mb-2">Era CBT (Computer-Based Training)</h3>
+                        <p style="color: var(--muted);">Sistem PLATO dikembangkan di University of Illinois. Pembelajaran berbasis komputer pertama kali diperkenalkan.</p>
+                    </div>
+
+                    <div class="timeline-item" data-year="1990">
+                        <div class="mb-2">
+                            <span class="px-3 py-1 rounded-full text-sm font-bold text-white" style="background: var(--blue);">1990-an</span>
+                        </div>
+                        <h3 class="text-2xl font-extrabold mb-2">Kelahiran LMS Modern</h3>
+                        <p style="color: var(--muted);">Istilah "LMS" mulai populer. Blackboard dan WebCT hadir sebagai platform komersial pertama.</p>
+                    </div>
+
+                    <div class="timeline-item" data-year="2000">
+                        <div class="mb-2">
+                            <span class="px-3 py-1 rounded-full text-sm font-bold text-white" style="background: var(--accent-secondary);">2000-an</span>
+                        </div>
+                        <h3 class="text-2xl font-extrabold mb-2">Era Open Source & SCORM</h3>
+                        <p style="color: var(--muted);">Moodle diluncurkan (2002). Standar SCORM diperkenalkan untuk interoperabilitas konten.</p>
+                    </div>
+
+                    <div class="timeline-item" data-year="2010">
+                        <div class="mb-2">
+                            <span class="px-3 py-1 rounded-full text-sm font-bold text-white" style="background: var(--pink);">2010-an</span>
+                        </div>
+                        <h3 class="text-2xl font-extrabold mb-2">Cloud & Mobile Learning</h3>
+                        <p style="color: var(--muted);">Canvas dan Google Classroom hadir. Fokus pada UX dan integrasi tools. Mobile learning menjadi kebutuhan.</p>
+                    </div>
+
+                    <div class="timeline-item" data-year="2020">
+                        <div class="mb-2">
+                            <span class="px-3 py-1 rounded-full text-sm font-bold text-white" style="background: var(--orange);">2020-sekarang</span>
+                        </div>
+                        <h3 class="text-2xl font-extrabold mb-2">AI & Personalized Learning</h3>
+                        <p style="color: var(--muted);">Integrasi AI untuk pembelajaran adaptif. LMS bertransformasi menjadi Learning Experience Platform (LXP).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Jenis LMS -->
+        <section id="jenis" class="content-section">
+            <div class="max-w-6xl mx-auto">
+                <span class="inline-block px-4 py-2 rounded-full text-sm font-bold mb-4 border-2 border-[var(--fg)] bg-[var(--purple)] text-white shadow-[3px_3px_0_var(--fg)]" style="background: #a29bfe;">
+                    Klasifikasi
+                </span>
+                <h2 class="text-4xl md:text-5xl font-extrabold mb-4">Jenis-Jenis LMS</h2>
+                <p class="mb-12 text-lg" style="color: var(--muted);">Memahami kategori LMS membantu memilih platform yang tepat.</p>
+
+                <div class="grid lg:grid-cols-2 gap-8 mb-12">
+                    <!-- Open Source vs Proprietary -->
+                    <div class="lms-card">
+                        <h3 class="text-xl font-extrabold mb-6 flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center icon-yellow border-2 border-[var(--fg)]">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                            </div>
+                            Berbasis Kode Sumber
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div class="p-4 rounded-xl border-2 border-[var(--fg)] bg-[#e6fff0]">
+                                <h4 class="font-extrabold mb-2" style="color: var(--accent-secondary);">Open Source</h4>
+                                <ul class="text-sm space-y-1 font-medium">
+                                    <li>Gratis tanpa biaya lisensi</li>
+                                    <li>Kode dapat dimodifikasi</li>
+                                    <li>Contoh: Moodle, Canvas OSS</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="p-4 rounded-xl border-2 border-[var(--fg)] bg-[#e6f7ff]">
+                                <h4 class="font-extrabold mb-2" style="color: var(--blue);">Proprietary</h4>
+                                <ul class="text-sm space-y-1 font-medium">
+                                    <li>Berbayar (lisensi/subscription)</li>
+                                    <li>Support dari vendor</li>
+                                    <li>Contoh: Blackboard, D2L</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cloud vs Self-Hosted -->
+                    <div class="lms-card">
+                        <h3 class="text-xl font-extrabold mb-6 flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl flex items-center justify-center icon-blue border-2 border-[var(--fg)]">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+                            </div>
+                            Berbasis Hosting
+                        </h3>
+                        
+                        <div class="space-y-4">
+                            <div class="p-4 rounded-xl border-2 border-[var(--fg)] bg-[#fff5e6]">
+                                <h4 class="font-extrabold mb-2" style="color: var(--orange);">Cloud-Based (SaaS)</h4>
+                                <ul class="text-sm space-y-1 font-medium">
+                                    <li>Hosting oleh vendor</li>
+                                    <li>Update otomatis</li>
+                                    <li>Contoh: Google Classroom</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="p-4 rounded-xl border-2 border-[var(--fg)] bg-[#f0e6ff]">
+                                <h4 class="font-extrabold mb-2" style="color: #6c5ce7;">Self-Hosted</h4>
+                                <ul class="text-sm space-y-1 font-medium">
+                                    <li>Instalasi di server sendiri</li>
+                                    <li>Kontrol penuh atas data</li>
+                                    <li>Contoh: Moodle self-hosted</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Recommendation -->
+                <div class="lms-card bg-[var(--accent)]">
+                    <h3 class="text-xl font-extrabold mb-4">Pilih Kriteria LMS Anda</h3>
+                    <p class="text-sm mb-6 font-medium">Klik kriteria untuk melihat rekomendasi jenis LMS yang sesuai.</p>
+                    
+                    <div class="flex flex-wrap gap-3 mb-6" id="criteriaSelector">
+                        <button class="feature-tag" onclick="toggleCriteria(this, 'budget')">Budget Terbatas</button>
+                        <button class="feature-tag" onclick="toggleCriteria(this, 'control')">Kontrol Penuh Data</button>
+                        <button class="feature-tag" onclick="toggleCriteria(this, 'ease')">Kemudahan Penggunaan</button>
+                        <button class="feature-tag" onclick="toggleCriteria(this, 'support')">Support Profesional</button>
+                        <button class="feature-tag" onclick="toggleCriteria(this, 'custom')">Kustomisasi Tinggi</button>
+                    </div>
+                    
+                    <div id="recommendationBox" class="p-4 rounded-xl hidden bg-white border-2 border-[var(--fg)] shadow-[4px_4px_0_var(--fg)]">
+                        <h4 class="font-bold mb-2">Rekomendasi:</h4>
+                        <p id="recommendationText" class="font-medium text-[var(--muted)]"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Perbandingan -->
+        <section id="perbandingan" class="content-section">
+            <div class="max-w-6xl mx-auto">
+                <span class="inline-block px-4 py-2 rounded-full text-sm font-bold mb-4 border-2 border-[var(--fg)] bg-[var(--orange)] text-white shadow-[3px_3px_0_var(--fg)]">
+                    Studi Kasus
+                </span>
+                <h2 class="text-4xl md:text-5xl font-extrabold mb-4">Perbandingan Platform</h2>
+                <p class="mb-8 text-lg" style="color: var(--muted);">Klik kartu untuk melihat detail fitur dari masing-masing platform.</p>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+                    <!-- Moodle -->
+                    <div class="lms-card cursor-pointer hover:bg-[var(--accent)]" onclick="selectLMS('moodle')">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-16 h-16 rounded-xl flex items-center justify-center text-3xl font-extrabold text-white border-2 border-[var(--fg)]" style="background: linear-gradient(135deg, #f9a825 0%, #ff8f00 100%);">M</div>
+                            <div>
+                                <h3 class="text-xl font-extrabold">Moodle</h3>
+                                <span class="text-sm font-bold" style="color: var(--accent-secondary);">Open Source</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 rounded-full text-xs font-bold border-2 border-[var(--fg)] bg-white">Gratis</span>
+                            <span class="px-2 py-1 rounded-full text-xs font-bold border-2 border-[var(--fg)] bg-white">500+ Plugin</span>
+                        </div>
+                    </div>
+
+                    <!-- Google Classroom -->
+                    <div class="lms-card cursor-pointer hover:bg-[var(--blue)]" onclick="selectLMS('classroom')">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-16 h-16 rounded-xl flex items-center justify-center text-3xl font-extrabold text-white border-2 border-[var(--fg)]" style="background: linear-gradient(135deg, #4285f4 0%, #34a853 100%);">G</div>
+                            <div>
+                                <h3 class="text-xl font-extrabold">Google Classroom</h3>
+                                <span class="text-sm font-bold" style="color: var(--blue);">Cloud-Based</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 rounded-full text-xs font-bold border-2 border-[var(--fg)] bg-white">Gratis</span>
+                            <span class="px-2 py-1 rounded-full text-xs font-bold border-2 border-[var(--fg)] bg-white">G-Suite</span>
+                        </div>
+                    </div>
+
+                    <!-- Canvas -->
+                    <div class="lms-card cursor-pointer hover:bg-[var(--pink)]" onclick="selectLMS('canvas')">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-16 h-16 rounded-xl flex items-center justify-center text-3xl font-extrabold text-white border-2 border-[var(--fg)]" style="background: linear-gradient(135deg, #e7192b 0%, #c9161d 100%);">C</div>
+                            <div>
+                                <h3 class="text-xl font-extrabold">Canvas</h3>
+                                <span class="text-sm font-bold" style="color: var(--pink);">Hybrid</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-2 py-1 rounded-full text-xs font-bold border-2 border-[var(--fg)] bg-white">Open Source</span>
+                            <span class="px-2 py-1 rounded-full text-xs font-bold border-2 border-[var(--fg)] bg-white">Cloud</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detail Panel -->
+                <div id="detailPanel" class="lms-card hidden bg-white border-4 border-[var(--fg)]">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-2xl font-extrabold" id="detailTitle">Detail Platform</h3>
+                        <button onclick="closeDetail()" class="p-2 rounded-lg border-2 border-[var(--fg)] hover:bg-gray-100 font-bold">
+                            X
+                        </button>
+                    </div>
+                    <div id="detailContent"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Kuis -->
+        <section id="kuis" class="content-section">
+            <div class="max-w-3xl mx-auto">
+                <span class="inline-block px-4 py-2 rounded-full text-sm font-bold mb-4 border-2 border-[var(--fg)] bg-[var(--accent-secondary)] text-white shadow-[3px_3px_0_var(--fg)]">
+                    Evaluasi
+                </span>
+                <h2 class="text-4xl md:text-5xl font-extrabold mb-4">Kuis Interaktif</h2>
+                <p class="mb-8 text-lg" style="color: var(--muted);">Uji pemahaman Anda tentang konsep dasar LMS.</p>
+
+                <div class="lms-card mb-6 bg-[var(--bg-secondary)]">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-lg">Progress Kuis</h3>
+                        <span id="quizProgress" class="font-extrabold" style="color: var(--orange);">Soal 1 dari 5</span>
+                    </div>
+                    <div class="progress-bar border-2 border-[var(--fg)]">
+                        <div class="progress-fill" id="quizProgressBar" style="width: 20%;"></div>
+                    </div>
+                </div>
+
+                <div id="quizContainer">
+                    <!-- Question will be rendered here -->
+                </div>
+
+                <div class="flex justify-between items-center mt-6">
+                    <button id="prevBtn" onclick="prevQuestion()" class="btn-primary bg-white text-[var(--fg)] border-[var(--fg)]" disabled>
+                        Sebelumnya
+                    </button>
+                    <button id="nextBtn" onclick="nextQuestion()" class="btn-primary">
+                        Selanjutnya
+                    </button>
+                </div>
+
+                <!-- Result -->
+                <div id="quizResult" class="hidden mt-8 lms-card text-center bg-[var(--accent)]">
+                    <div class="w-24 h-24 rounded-full mx-auto mb-6 flex items-center justify-center border-4 border-[var(--fg)] bg-white">
+                        <svg class="w-12 h-12" style="color: var(--accent-secondary);" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-3xl font-extrabold mb-2 text-[var(--fg)]">Kuis Selesai</h3>
+                    <p class="text-5xl font-extrabold mb-4 text-[var(--fg)]" id="scoreText">0/5</p>
+                    <p class="font-bold" id="resultMessage"></p>
+                    <button onclick="resetQuiz()" class="mt-6 btn-primary bg-white text-[var(--fg)] border-[var(--fg)]">
+                        Ulangi Kuis
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Data Initialization
+        const quizData = [
+            {
+                question: "Apa kepanjangan dari LMS dalam konteks pendidikan?",
+                options: [
+                    "Learning Management System",
+                    "Lesson Management Software",
+                    "Learning Material System",
+                    "Lesson Material Software"
+                ],
+                correct: 0
+            },
+            {
+                question: "Manakah yang merupakan karakteristik LMS open source seperti Moodle?",
+                options: [
+                    "Memerlukan biaya lisensi tahunan",
+                    "Kode sumber dapat dimodifikasi oleh pengguna",
+                    "Hosting wajib disediakan oleh vendor",
+                    "Tidak memerlukan keahlian teknis untuk instalasi"
+                ],
+                correct: 1
+            },
+            {
+                question: "Platform LMS mana yang memiliki integrasi terbaik dengan Google Drive?",
+                options: [
+                    "Moodle",
+                    "Canvas",
+                    "Google Classroom",
+                    "Schoology"
+                ],
+                correct: 2
+            },
+            {
+                question: "Apa kelebihan utama LMS berbasis cloud dibandingkan self-hosted?",
+                options: [
+                    "Kontrol penuh atas data pengguna",
+                    "Tidak memerlukan koneksi internet",
+                    "Maintenance dan update ditangani vendor",
+                    "Biaya awal lebih murah"
+                ],
+                correct: 2
+            },
+            {
+                question: "Standar apa yang memungkinkan konten e-learning dapat digunakan di berbagai LMS?",
+                options: [
+                    "HTML5",
+                    "SCORM",
+                    "API",
+                    "HTTPS"
+                ],
+                correct: 1
+            }
+        ];
+
+        const lmsDetails = {
+            moodle: {
+                title: "Moodle - Detail Lengkap",
+                content: `
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-extrabold mb-3 text-[var(--accent-secondary)]">Kelebihan</h4>
+                            <ul class="space-y-2 text-sm font-medium">
+                                <li class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-[var(--accent-secondary)] text-white flex items-center justify-center flex-shrink-0 text-xs">✓</span>
+                                    Gratis dan open source
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-[var(--accent-secondary)] text-white flex items-center justify-center flex-shrink-0 text-xs">✓</span>
+                                    500+ plugin tersedia
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-[var(--accent-secondary)] text-white flex items-center justify-center flex-shrink-0 text-xs">✓</span>
+                                    Komunitas besar dan aktif
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-extrabold mb-3 text-[var(--pink)]">Kekurangan</h4>
+                            <ul class="space-y-2 text-sm font-medium">
+                                <li class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-[var(--pink)] text-white flex items-center justify-center flex-shrink-0 text-xs">✗</span>
+                                    Perlu server sendiri
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-[var(--pink)] text-white flex items-center justify-center flex-shrink-0 text-xs">✗</span>
+                                    UI kurang modern
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-[var(--pink)] text-white flex items-center justify-center flex-shrink-0 text-xs">✗</span>
+                                    Butuh keahlian teknis
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            },
+            classroom: {
+                title: "Google Classroom - Detail Lengkap",
+                content: `
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-extrabold mb-3 text-[var(--accent-secondary)]">Kelebihan</h4>
+                            <ul class="space-y-2 text-sm font-medium">
+                                <li class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-[var(--accent-secondary)] text-white flex items-center justify-center flex-shrink-0 text-xs">✓</span>
+                                    Gratis untuk sekolah
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-[var(--accent-secondary)] text-white flex items-center justify-center flex-shrink-0 text-xs">✓</span>
+                                    Integrasi Google Suite
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-[var(--accent-secondary)] text-white flex items-center justify-center flex-shrink-0 text-xs">✓</span>
+                                    UI sangat intuitif
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-extrabold mb-3 text-[var(--pink)]">Kekurangan</h4>
+                            <ul class="space-y-2 text-sm font-medium">
+                                <li class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-[var(--pink)] text-white flex items-center justify-center flex-shrink-0 text-xs">✗</span>
+                                    Fitur terbatas
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-[var(--pink)] text-white flex items-center justify-center flex-shrink-0 text-xs">✗</span>
+                                    Tidak ada gradebook advance
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-[var(--pink)] text-white flex items-center justify-center flex-shrink-0 text-xs">✗</span>
+                                    Butuh akun Google
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            },
+            canvas: {
+                title: "Canvas LMS - Detail Lengkap",
+                content: `
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-extrabold mb-3 text-[var(--accent-secondary)]">Kelebihan</h4>
+                            <ul class="space-y-2 text-sm font-medium">
+                                <li class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-[var(--accent-secondary)] text-white flex items-center justify-center flex-shrink-0 text-xs">✓</span>
+                                    UI modern dan responsif
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-[var(--accent-secondary)] text-white flex items-center justify-center flex-shrink-0 text-xs">✓</span>
+                                    Open source & cloud option
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-[var(--accent-secondary)] text-white flex items-center justify-center flex-shrink-0 text-xs">✓</span>
+                                    SpeedGrader powerful
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-extrabold mb-3 text-[var(--pink)]">Kekurangan</h4>
+                            <ul class="space-y-2 text-sm font-medium">
+                                <li class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-[var(--pink)] text-white flex items-center justify-center flex-shrink-0 text-xs">✗</span>
+                                    Cloud version berbayar
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-[var(--pink)] text-white flex items-center justify-center flex-shrink-0 text-xs">✗</span>
+                                    Plugin lebih sedikit
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="w-5 h-5 rounded-full bg-[var(--pink)] text-white flex items-center justify-center flex-shrink-0 text-xs">✗</span>
+                                    Biaya tinggi institusi besar
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        const recommendations = {
+            budget: "Pertimbangkan LMS Open Source seperti Moodle (gratis) atau Google Classroom (gratis).",
+            control: "LMS Self-Hosted seperti Moodle memberikan kontrol penuh atas data dan server.",
+            ease: "Google Classroom atau Canvas Cloud menawarkan kemudahan penggunaan dengan setup minimal.",
+            support: "LMS Proprietary seperti Canvas Cloud atau Schoology menyediakan support profesional 24/7.",
+            custom: "Moodle dengan 500+ plugin memberikan fleksibilitas kustomisasi tertinggi."
+        };
+
+        // State Variables
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = [];
+        let visitedSections = new Set(['kontrak']);
+
+        // DOM Elements
+        let progressFill, progressText, quizContainer, quizProgress, quizProgressBar;
+        let prevBtn, nextBtn, quizResult, scoreText, resultMessage;
+        let detailPanel, detailTitle, detailContent, recommendationBox, recommendationText;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Cache DOM elements
+            progressFill = document.getElementById('progressFill');
+            progressText = document.getElementById('progressText');
+            quizContainer = document.getElementById('quizContainer');
+            quizProgress = document.getElementById('quizProgress');
+            quizProgressBar = document.getElementById('quizProgressBar');
+            prevBtn = document.getElementById('prevBtn');
+            nextBtn = document.getElementById('nextBtn');
+            quizResult = document.getElementById('quizResult');
+            scoreText = document.getElementById('scoreText');
+            resultMessage = document.getElementById('resultMessage');
+            detailPanel = document.getElementById('detailPanel');
+            detailTitle = document.getElementById('detailTitle');
+            detailContent = document.getElementById('detailContent');
+            recommendationBox = document.getElementById('recommendationBox');
+            recommendationText = document.getElementById('recommendationText');
+
+            renderQuestion();
+            initTimelineObserver();
+        });
+
+        // Navigation
+        function switchSection(sectionId) {
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.dataset.section === sectionId) tab.classList.add('active');
+            });
+            document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            visitedSections.add(sectionId);
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const totalSections = 6;
+            const progress = Math.round((visitedSections.size / totalSections) * 100);
+            if (progressFill) progressFill.style.width = progress + '%';
+            if (progressText) progressText.textContent = progress + '%';
+        }
+
+        // Accordion
+        function toggleAccordion(element) {
+            const content = element.querySelector('.accordion-content');
+            const icon = element.querySelector('.accordion-icon');
+            content.classList.toggle('open');
+            if (icon) icon.style.transform = content.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
+        // Timeline Animation
+        function initTimelineObserver() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry, index) => {
+                    if (entry.isIntersecting) {
+                        setTimeout(() => entry.target.classList.add('visible'), index * 150);
+                    }
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.timeline-item').forEach(item => observer.observe(item));
+        }
+
+        // Criteria Selection
+        function toggleCriteria(element, criteria) {
+            element.classList.toggle('selected');
+            const selectedCriteria = document.querySelectorAll('.feature-tag.selected');
+            if (selectedCriteria.length > 0 && recommendationBox && recommendationText) {
+                recommendationBox.classList.remove('hidden');
+                const texts = [];
+                selectedCriteria.forEach(el => {
+                    const c = el.dataset.criteria;
+                    if (recommendations[c]) texts.push(recommendations[c]);
+                });
+                recommendationText.innerHTML = texts.join('<br><br>');
+            } else if (recommendationBox) {
+                recommendationBox.classList.add('hidden');
+            }
+        }
+
+        // LMS Selection
+        function selectLMS(platform) {
+            if (!lmsDetails[platform]) return;
+            if (detailPanel) detailPanel.classList.remove('hidden');
+            if (detailTitle) detailTitle.textContent = lmsDetails[platform].title;
+            if (detailContent) detailContent.innerHTML = lmsDetails[platform].content;
+            if (detailPanel) detailPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function closeDetail() {
+            if (detailPanel) detailPanel.classList.add('hidden');
+        }
+
+        // Quiz Functions
+        function renderQuestion() {
+            if (!quizContainer) return;
+            const q = quizData[currentQuestion];
+            if (!q) return;
+            const selectedAnswer = answered[currentQuestion];
+            quizContainer.innerHTML = `
+                <div class="lms-card">
+                    <h3 class="text-xl font-extrabold mb-6">${q.question}</h3>
+                    <div class="space-y-3">
+                        ${q.options.map((opt, i) => `
+                            <div class="quiz-option ${selectedAnswer === i ? 'selected' : ''}" onclick="selectAnswer(${i})">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-full border-3 flex items-center justify-center font-bold border-2 border-[var(--fg)] ${selectedAnswer === i ? 'bg-[var(--accent)]' : 'bg-white'}">
+                                        ${String.fromCharCode(65 + i)}
+                                    </div>
+                                    <span class="font-medium">${opt}</span>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            updateQuizUI();
+        }
+
+        function selectAnswer(index) {
+            answered[currentQuestion] = index;
+            renderQuestion();
+        }
+
+        function updateQuizUI() {
+            if (!quizProgress || !quizProgressBar || !prevBtn || !nextBtn) return;
+            quizProgress.textContent = `Soal ${currentQuestion + 1} dari 5`;
+            quizProgressBar.style.width = ((currentQuestion + 1) / 5 * 100) + '%';
+            prevBtn.disabled = currentQuestion === 0;
+            nextBtn.textContent = currentQuestion === quizData.length - 1 ? 'Selesai' : 'Selanjutnya';
+        }
+
+        function nextQuestion() {
+            if (answered[currentQuestion] === undefined) {
+                alert('Silakan pilih jawaban terlebih dahulu');
+                return;
+            }
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+            }
+        }
+
+        function showResult() {
+            score = 0;
+            answered.forEach((ans, i) => {
+                if (quizData[i] && ans === quizData[i].correct) score++;
+            });
+            if (quizContainer) quizContainer.classList.add('hidden');
+            if (prevBtn) prevBtn.classList.add('hidden');
+            if (nextBtn) nextBtn.classList.add('hidden');
+            if (quizResult) quizResult.classList.remove('hidden');
+            if (scoreText) scoreText.textContent = `${score}/5`;
+            if (resultMessage) {
+                if (score === 5) resultMessage.textContent = 'Luar biasa! Kamu menguasai materi dengan sangat baik!';
+                else if (score >= 3) resultMessage.textContent = 'Bagus! Kamu memahami sebagian besar materi. Terus tingkatkan!';
+                else resultMessage.textContent = 'Perlu belajar lebih lanjut. Yuk ulangi materi dan coba lagi!';
+            }
+        }
+
+        function resetQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            answered = [];
+            if (quizContainer) quizContainer.classList.remove('hidden');
+            if (prevBtn) prevBtn.classList.remove('hidden');
+            if (nextBtn) nextBtn.classList.remove('hidden');
+            if (quizResult) quizResult.classList.add('hidden');
+            renderQuestion();
+        }
+    </script>
+</body>
+</html>
